@@ -1,0 +1,11 @@
+base_mainnet:
+  chain_id: 8453
+  name: Base Mainnet
+  native_currency: ETH
+  http_rpc_env: BASE_RPC_HTTP
+  websocket_rpc_env: BASE_RPC_WS
+  public_http_fallback: https://mainnet.base.org
+  explorer: https://basescan.org
+  notes:
+    - Public endpoint is rate-limited and not intended for production throughput.
+    - Public endpoint is HTTP-only; use a provider WebSocket endpoint for subscriptions.

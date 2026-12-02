@@ -1,0 +1,24 @@
+# NOTE: not read by the code yet; reserved for verified token identities.
+# Token symbols are research candidates, not verified token identities.
+# Add addresses only after official-source verification and bytecode/decimals checks.
+tokens:
+  - symbol: WETH
+    address: null
+    decimals: null
+    status: pending_verification
+  - symbol: USDC
+    address: null
+    decimals: null
+    status: pending_verification
+  - symbol: USDbC
+    address: null
+    decimals: null
+    status: pending_verification
+  - symbol: cbBTC
+    address: null
+    decimals: null
+    status: pending_verification
+  - symbol: DAI
+    address: null
+    decimals: null
+    status: pending_verification

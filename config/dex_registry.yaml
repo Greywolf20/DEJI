@@ -1,0 +1,35 @@
+# Base Mainnet (8453). Addresses below are sourced from official protocol
+# deployment material where available. Aerodrome Slipstream factories are
+# discovered dynamically from FactoryRegistry.poolFactories(); do not freeze
+# a partial factory list here.
+chain_id: 8453
+dexes:
+  aerodrome:
+    enabled: true
+    protocol_family: aerodrome_v2_and_slipstream
+    verified_chain_id: 8453
+    contracts:
+      factory_registry: "0x5C3F18F06CC09CA1910767A34a20F771039E37C0"
+      fallback_v2_pool_factory: "0x420DD381b31aEf6683db6B902084cB0FFECe40Da"
+      router: "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43"
+    factory_discovery: "FactoryRegistry.poolFactories() plus fallbackPoolFactory()"
+    pool_types:
+      - volatile
+      - stable
+      - slipstream_concentrated_liquidity
+  uniswap_v3:
+    enabled: true
+    protocol_family: uniswap_v3
+    verified_chain_id: 8453
+    contracts:
+      factory: "0x33128a8fC17869897dcE68Ed026d694621f6FDfD"
+    pool_discovery: "PoolCreated event; fee is pool-specific"
+  uniswap_v4:
+    enabled: true
+    protocol_family: uniswap_v4
+    verified_chain_id: 8453
+    contracts:
+      pool_manager: "0x498581ff718922c3f8e6a244956aF099B2652b2b"
+      state_view: "0xa3c0c9b65bad0b08107aa264b0f3db444b867a71"
+    pool_discovery: "PoolManager Initialize event; pool is a state entry keyed by poolId"
+    note: "V4 pools are not separate pool contracts; hooks and dynamic-fee behavior must be modeled."
