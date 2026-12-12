@@ -17,6 +17,9 @@ class Settings:
     ws_url: str = field(default_factory=lambda: _env("BASE_RPC_WS", "").strip())
     expected_chain_id: int = field(default_factory=lambda: int(_env("EXPECTED_CHAIN_ID", "8453")))
     timeout: float = field(default_factory=lambda: float(_env("REQUEST_TIMEOUT_SECONDS", "12")))
+    rpc_max_concurrency: int = field(
+        default_factory=lambda: int(_env("RPC_MAX_CONCURRENCY", "8"))
+    )
     poll_interval: float = field(default_factory=lambda: float(_env("POLL_INTERVAL_SECONDS", "2")))
     log_level: str = field(default_factory=lambda: _env("LOG_LEVEL", "INFO"))
     data_dir: str = field(default_factory=lambda: _env("DATA_DIR", "./data"))
@@ -49,6 +52,8 @@ class Settings:
             raise ValueError("BASE_RPC_WS must be a WS(S) URL.")
         if self.timeout <= 0 or self.poll_interval <= 0:
             raise ValueError("Timeout and polling interval must be positive.")
+        if not 1 <= self.rpc_max_concurrency <= 64:
+            raise ValueError("RPC_MAX_CONCURRENCY must be between 1 and 64.")
         if self.max_log_range < 1:
             raise ValueError("MAX_LOG_RANGE must be at least 1.")
         if not 1 <= self.discovery_concurrency <= 64:

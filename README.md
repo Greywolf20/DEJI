@@ -13,7 +13,8 @@ Base Mainnet DEX discovery and market-data foundation (v0.4.0). **Paper trading 
 | Health check | `basearb doctor`, `head`, `watch`, `report` | chain ID / head checks, block observations |
 | Pool discovery | `basearb discover` | `reports/dex_pools.{json,csv}` |
 | Pool state monitor | `basearb monitor-pools` | `reports/pool_activity.{json,csv}` (all pools read at one block) |
-| Arbitrage search (offline) | `basearb scan-arb` | `reports/arbitrage_candidates.{json,csv}` |
+| Arbitrage search (snapshot) | `basearb scan-arb` | `reports/arbitrage_candidates.{json,csv}` |
+| Continuous arbitrage scan | `basearb watch-arb` | continuously refreshed candidate reports |
 
 Supported protocols:
 
@@ -40,6 +41,16 @@ python -m basearb.cli scan-arb --start-token 0xYourWETHAddress --max-amount-in 5
 `--start-token` also accepts a symbol, but refuses ambiguous ones (copycat tokens are common); pass the address when in doubt. Amounts are whole tokens.
 
 **What a result means:** a profitable line is a quote against one block's snapshot. It is gross of competing searchers, any price movement after that block, failed transactions and MEV, and of gas unless you pass `--gas-cost`. It is not an executable trade and the project contains no execution code. Native-ETH V4 pools are not bridged to WETH pools, and flash-loan funding is not modelled.
+
+### Continuous scanner
+
+`watch-arb` continuously discovers newly created pools, refreshes saved pool states and tick windows, then rescans cycles from one selected start token. The first run needs an initial block; later runs resume from the saved discovery cursor:
+
+```powershell
+python -m basearb.cli watch-arb --from-block 45000000 --start-token WETH --max-amount-in 5 --gas-cost 0.0001 --duration-hours 12
+```
+
+It refreshes state every 60 seconds and pool discovery every hour by default. The default tick-word radius is zero to reduce bitmap reads; trades that leave that narrow known window are marked incomplete. Set `--interval`, `--discovery-interval`, and `--tick-word-radius` to adjust the tradeoff. Static token metadata and pool identity calls are cached for one hour, duplicate concurrent metadata reads are coalesced, and `RPC_MAX_CONCURRENCY` caps in-flight requests. Each cycle reports request counts by method and writes `reports/scanner_status.json` with its block, duration, candidate count, and any scan or discovery errors, so an old candidate file is clearly identified after a failed cycle. The latest snapshot and candidates overwrite `reports/pool_activity.json` and `reports/arbitrage_candidates.{json,csv}`. `--max-amount-in` and `--gas-cost` use whole units of the selected start token. Gas cost defaults to zero, so specify a realistic estimate when evaluating net profit. The command remains read-only and paper-only; it does not execute trades.
 
 > Slipstream state reading follows the published Slipstream interfaces but has only been tested against mocks in this repo. Run it against a live RPC and compare with BaseScan before relying on it.
 

@@ -135,6 +135,11 @@ def run_scan(
     max_cycles: int = 50_000,
 ) -> tuple[dict[str, Any], list[QuotablePool]]:
     """Run the search against a loaded pool_activity report; return the output payload."""
+    chain_id = report.get("chain_id", 8453)
+
+    if isinstance(chain_id, bool) or chain_id != 8453:
+        raise ScanError(f"Expected a Base Mainnet pool report (chain_id 8453), got {chain_id!r}")
+
     records = report.get("pools")
 
     if not isinstance(records, list):

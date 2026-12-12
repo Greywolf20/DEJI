@@ -180,6 +180,9 @@ def evaluate_cycle(
     gas_cost: int = 0,
 ) -> CycleResult | None:
     """Quote ``amount_in`` around the cycle; None unless every hop fills fully."""
+    if isinstance(gas_cost, bool) or not isinstance(gas_cost, int) or gas_cost < 0:
+        raise ValueError("gas_cost must be a non-negative integer")
+
     if amount_in <= 0:
         return None
 
@@ -235,8 +238,15 @@ def optimize_cycle(
     the input size, so this converges on the optimum; per-step rounding can only
     move the answer by a few raw units. Returns None if no size is profitable.
     """
-    if max_amount_in < 1:
+    if (
+        isinstance(max_amount_in, bool)
+        or not isinstance(max_amount_in, int)
+        or max_amount_in < 1
+    ):
         raise ValueError("max_amount_in must be at least 1")
+
+    if isinstance(gas_cost, bool) or not isinstance(gas_cost, int) or gas_cost < 0:
+        raise ValueError("gas_cost must be a non-negative integer")
 
     if grid_points < 3:
         raise ValueError("grid_points must be at least 3")
@@ -308,6 +318,20 @@ def scan_opportunities(
     max_cycles: int = 50_000,
 ) -> tuple[list[CycleResult], ScanStats]:
     """Find profitable cycles from ``start_token``, best net profit first."""
+    if (
+        isinstance(max_cycles, bool)
+        or not isinstance(max_cycles, int)
+        or max_cycles < 1
+    ):
+        raise ValueError("max_cycles must be a positive integer")
+
+    if (
+        isinstance(min_net_profit, bool)
+        or not isinstance(min_net_profit, int)
+        or min_net_profit < 0
+    ):
+        raise ValueError("min_net_profit must be a non-negative integer")
+
     stats = ScanStats(pools=len(pools))
     results: list[CycleResult] = []
 

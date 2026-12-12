@@ -15,6 +15,7 @@ state was read at, not an execution guarantee. A quote whose ``status`` is not
 """
 from __future__ import annotations
 
+import re
 from bisect import bisect_right
 from dataclasses import dataclass, field
 from typing import Any
@@ -139,14 +140,59 @@ class ConcentratedPool:
 
 
 def _validate_pool(pool: ConcentratedPool) -> None:
-    if pool.tick_spacing <= 0:
+    if (
+        isinstance(pool.tick_spacing, bool)
+        or not isinstance(pool.tick_spacing, int)
+        or pool.tick_spacing <= 0
+    ):
         raise QuoteError("tick spacing must be positive")
+
+    if (
+        isinstance(pool.tick, bool)
+        or not isinstance(pool.tick, int)
+        or not MIN_TICK <= pool.tick <= MAX_TICK
+    ):
+        raise QuoteError("pool tick out of range")
 
     if not MIN_SQRT_PRICE <= pool.sqrt_price_x96 < MAX_SQRT_PRICE:
         raise QuoteError("pool sqrt price out of range")
 
-    if pool.liquidity < 0:
+    if (
+        isinstance(pool.liquidity, bool)
+        or not isinstance(pool.liquidity, int)
+        or pool.liquidity < 0
+    ):
         raise QuoteError("pool liquidity cannot be negative")
+
+    if (pool.coverage_min_tick is None) != (pool.coverage_max_tick is None):
+        raise QuoteError("tick coverage bounds must both be present or absent")
+
+    if pool.coverage_min_tick is not None:
+        if (
+            not isinstance(pool.coverage_min_tick, int)
+            or isinstance(pool.coverage_min_tick, bool)
+            or not isinstance(pool.coverage_max_tick, int)
+            or isinstance(pool.coverage_max_tick, bool)
+            or not pool.coverage_min_tick <= pool.tick <= pool.coverage_max_tick
+        ):
+            raise QuoteError("invalid tick coverage bounds")
+
+    for tick, net in pool.ticks.items():
+        if (
+            isinstance(tick, bool)
+            or not isinstance(tick, int)
+            or not MIN_TICK <= tick <= MAX_TICK
+            or tick % pool.tick_spacing != 0
+            or isinstance(net, bool)
+            or not isinstance(net, int)
+            or not -(1 << 127) <= net < (1 << 127)
+        ):
+            raise QuoteError("invalid initialized tick data")
+        if (
+            pool.coverage_min_tick is not None
+            and not pool.coverage_min_tick <= tick <= pool.coverage_max_tick
+        ):
+            raise QuoteError("initialized tick lies outside the known tick window")
 
     if not 0 <= pool.swap_fee_pips(True) < PIPS_DENOMINATOR:
         raise QuoteError("pool fee out of range")
@@ -490,10 +536,15 @@ def _int(record: dict[str, Any], key: str) -> int | None:
     if value is None or isinstance(value, bool):
         return None
 
-    try:
+    if isinstance(value, int):
+        return value
+
+    # JSON reports should carry integers. Accept decimal strings for hand-edited
+    # or CSV-derived reports, but never truncate a float into plausible state.
+    if isinstance(value, str) and re.fullmatch(r"-?[0-9]+", value.strip()):
         return int(value)
-    except (TypeError, ValueError):
-        return None
+
+    return None
 
 
 def pool_from_record(record: dict[str, Any]) -> QuotablePool:

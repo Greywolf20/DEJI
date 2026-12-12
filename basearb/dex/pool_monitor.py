@@ -998,6 +998,7 @@ async def monitor_pools(
     include_v4_tick_data: bool = True,
     v4_tick_word_radius: int = DEFAULT_V4_TICK_WORD_RADIUS,
     include_tick_data: bool = True,
+    quiet: bool = False,
 ) -> dict[str, Any]:
     """
     Monitor discovered Aerodrome (V2 and Slipstream) and Uniswap V3/V4 pools.
@@ -1176,26 +1177,27 @@ async def monitor_pools(
     report["json_report"] = json_path
     report["csv_report"] = csv_path
 
-    print("\n===== POOL MONITOR SUMMARY =====")
-    print("Network: Base Mainnet")
-    print(f"Block: {block_number}")
-    print(f"Total discovered pools: {len(records)}")
-    print(f"Supported Aerodrome V2: {len(v2_records)}")
-    print(f"Supported Aerodrome Slipstream: {len(slipstream_records)}")
-    print(f"Supported Uniswap V3: {len(v3_records)}")
-    print(f"Supported Uniswap V4: {len(v4_records)}")
-    print(f"Unsupported pools skipped: {len(unsupported_records)}")
+    if not quiet:
+        print("\n===== POOL MONITOR SUMMARY =====")
+        print("Network: Base Mainnet")
+        print(f"Block: {block_number}")
+        print(f"Total discovered pools: {len(records)}")
+        print(f"Supported Aerodrome V2: {len(v2_records)}")
+        print(f"Supported Aerodrome Slipstream: {len(slipstream_records)}")
+        print(f"Supported Uniswap V3: {len(v3_records)}")
+        print(f"Supported Uniswap V4: {len(v4_records)}")
+        print(f"Unsupported pools skipped: {len(unsupported_records)}")
 
-    for status, count in sorted(activity_counts.items()):
-        print(f"{status}: {count}")
-
-    if include_v4_tick_data:
-        print("\n===== V4 TICK DATA SUMMARY =====")
-        for status, count in sorted(tick_data_counts.items()):
+        for status, count in sorted(activity_counts.items()):
             print(f"{status}: {count}")
 
-    print(f"JSON report: {json_path}")
-    print(f"CSV report: {csv_path}")
+        if include_v4_tick_data:
+            print("\n===== V4 TICK DATA SUMMARY =====")
+            for status, count in sorted(tick_data_counts.items()):
+                print(f"{status}: {count}")
+
+        print(f"JSON report: {json_path}")
+        print(f"CSV report: {csv_path}")
 
     return report
 
