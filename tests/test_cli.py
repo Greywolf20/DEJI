@@ -89,3 +89,13 @@ def test_nothing_to_scan_does_not_move_cursor(env, fake_chain, monkeypatch, caps
     run(monkeypatch, "discover", "--resume", "--confirmations", "20", "--reorg-overlap", "1")
     # cursor 9980, overlap 1 -> start 9980 <= end 9980: re-scans exactly one block
     assert fake_chain["scans"][-1][:2] == (9980, 9980)
+
+
+def test_setup_logging_hides_rpc_urls():
+    import logging
+
+    from basearb.cli import setup_logging
+
+    setup_logging("INFO")
+    assert logging.getLogger("httpx").getEffectiveLevel() >= logging.WARNING
+    assert logging.getLogger("httpcore").getEffectiveLevel() >= logging.WARNING

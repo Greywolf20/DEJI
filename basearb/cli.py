@@ -40,6 +40,10 @@ def setup_logging(level):
         level=getattr(logging, level.upper(), logging.INFO),
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
     )
+    # httpx logs every request URL at INFO, which would print the RPC provider
+    # URL (and any API key embedded in its path) on every call.
+    for noisy in ("httpx", "httpcore"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
 
 
 async def doctor(settings):
